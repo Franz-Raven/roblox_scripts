@@ -1,0 +1,67 @@
+import threading
+import time
+from pynput.keyboard import Controller, Listener, Key
+
+PRESS_INTERVAL = 3
+HOLD_TIME = 0.1
+running = False
+keyboard_controller = Controller()
+current_keys = set()
+combo_pressed = False
+sequence = ['w', 'd', 's', 'a']
+
+def key_loop():
+    while True:
+        if running:
+            for k in sequence:
+                if not running:
+                    break
+                
+                keyboard_controller.press(k)
+                time.sleep(HOLD_TIME)
+                keyboard_controller.release(k)
+                
+                time.sleep(PRESS_INTERVAL - HOLD_TIME)
+        else:
+            time.sleep(0.01)
+
+def toggle_running():
+    global running
+    running = not running
+    if running:
+        print("▶ Auto-presser: RUNNING (Press Shift + Space to stop)")
+    else:
+        print("⏸ Auto-presser: STOPPED (Press Shift + Space to start)")
+
+def on_press(key):
+    global combo_pressed
+    current_keys.add(key)
+    
+    shift_pressed = any(k in current_keys for k in (Key.shift, Key.shift_l, Key.shift_r))
+    space_pressed = Key.space in current_keys
+
+    if shift_pressed and space_pressed:
+        if not combo_pressed:
+            toggle_running()
+            combo_pressed = True
+
+def on_release(key):
+    global combo_pressed
+    if key in current_keys:
+        current_keys.remove(key)
+        
+    shift_pressed = any(k in current_keys for k in (Key.shift, Key.shift_l, Key.shift_r))
+    space_pressed = Key.space in current_keys
+    
+    if not (shift_pressed and space_pressed):
+        combo_pressed = False
+
+if __name__ == "__main__":
+    print("Auto-presser initialized.")
+    print("Toggle: [Shift] + [Space]")
+    
+    click_thread = threading.Thread(target=key_loop, daemon=True)
+    click_thread.start()
+
+    with Listener(on_press=on_press, on_release=on_release) as listener:
+        listener.join()
