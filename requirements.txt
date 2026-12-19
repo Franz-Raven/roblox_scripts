@@ -1,0 +1,11 @@
+# Packages used across all scripts in this repo.
+# Install with: pip install -r requirements.txt
+customtkinter==6.0.0
+mss==10.2.0
+numpy==2.5.3
+opencv-python==5.0.0.93
+pillow==12.3.0
+pyautogui==0.9.54
+pydirectinput==1.0.4
+pynput==1.8.1
+pytesseract==0.3.13
